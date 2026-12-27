@@ -15,7 +15,17 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.db.models import Q
 from decimal import Decimal, InvalidOperation
 from .models import Listing, ListingInquiry, Message
+from django import forms
+from django.core.exceptions import ValidationError
 
+def _bad_image(f):
+    if not f:
+        return False
+    try:
+        forms.ImageField().clean(f)
+        return False
+    except ValidationError:
+        return True
 # ---------------------------------------------------------------------------
 # Firebase ID-token verification WITHOUT a service account.
 # Uses Google's public JWK endpoint + PyJWT — no firebase-admin credentials
@@ -225,6 +235,10 @@ def firebase_auth_view(request):
 
         # Get or create Django user
         user = User.objects.filter(email=email).first()
+        if user is not None and user.has_usable_password():
+            return JsonResponse({'error': 'This email already has an account. Sign in with your password.'}, status=409)
+        if user is not None and user.has_usable_password():
+            return JsonResponse({'error': 'This email already has an account. Sign in with your password.'}, status=409)
 
         if user is None:
             base_username = (
@@ -363,7 +377,8 @@ def create_listing(request):
 
         elif listing_type not in ['service', 'resource']:
             messages.error(request, 'Please select a valid listing type.')
-
+        elif _bad_image(request.FILES.get('image')):
+            messages.error(request, 'Please upload a valid image file.')
         else:
             try:
                 price = Decimal(price_text)

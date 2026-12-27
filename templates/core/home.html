@@ -13,7 +13,7 @@
 
 <!-- Search & Filters -->
 <div class="mg-card" style="margin-bottom:24px;padding:20px 24px;">
-  <form method="GET" action="{% url 'home' %}" role="search" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+  <form method="GET" action="{% url 'browse' %}" role="search" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
     <div style="flex:1;min-width:200px;">
       <label class="mg-label" for="q">Search</label>
       <div style="position:relative;">
@@ -47,7 +47,7 @@
     <div style="display:flex;gap:8px;padding-bottom:0;align-self:flex-end;">
       <button type="submit" class="mg-btn mg-btn-primary">Search</button>
       {% if search_query or selected_type or selected_category %}
-        <a href="{% url 'home' %}" class="mg-btn mg-btn-ghost">Clear</a>
+        <a href="{% url 'browse' %}" class="mg-btn mg-btn-ghost">Clear</a>
       {% endif %}
     </div>
   </form>
@@ -60,7 +60,7 @@
     {% if search_query %}for "<strong style="color:var(--text);">{{ search_query }}</strong>"{% endif %}
     {% if selected_type %}· type: <strong style="color:var(--gold);">{{ selected_type }}</strong>{% endif %}
     {% if selected_category %}· category: <strong style="color:var(--gold);">{{ selected_category }}</strong>{% endif %}
-    &nbsp;—&nbsp;<a href="{% url 'home' %}" style="color:var(--gold);">clear all</a>
+    &nbsp;—&nbsp;<a href="{% url 'browse' %}" style="color:var(--gold);">clear all</a>
   </p>
 {% endif %}
 
@@ -145,7 +145,7 @@
         {% endif %}
       </p>
       {% if search_query or selected_type or selected_category %}
-        <a href="{% url 'home' %}" class="mg-btn mg-btn-ghost">Clear filters</a>
+        <a href="{% url 'browse' %}" class="mg-btn mg-btn-ghost">Clear filters</a>
       {% endif %}
       <a href="{% url 'create_listing' %}" class="mg-btn mg-btn-primary">Post a Listing</a>
     </div>

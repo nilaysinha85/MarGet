@@ -90,6 +90,7 @@ When the environment is active, your terminal prompt usually shows `(.venv)`.
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+Create a .env file next to manage.py containing SECRET_KEY=your-own-random-key.
 
 ### 5. Create the database tables
 

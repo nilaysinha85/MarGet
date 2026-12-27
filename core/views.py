@@ -237,8 +237,6 @@ def firebase_auth_view(request):
         user = User.objects.filter(email=email).first()
         if user is not None and user.has_usable_password():
             return JsonResponse({'error': 'This email already has an account. Sign in with your password.'}, status=409)
-        if user is not None and user.has_usable_password():
-            return JsonResponse({'error': 'This email already has an account. Sign in with your password.'}, status=409)
 
         if user is None:
             base_username = (
@@ -464,6 +462,8 @@ def edit_listing(request, listing_id):
         elif listing_type not in ['service', 'resource']:
             messages.error(request, 'Please select a valid listing type.')
 
+        elif _bad_image(request.FILES.get('image')):
+            messages.error(request, 'Please upload a valid image file.')
         else:
             try:
                 price = Decimal(price_text)

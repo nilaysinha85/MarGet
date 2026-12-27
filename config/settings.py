@@ -149,3 +149,4 @@ FIREBASE_CONFIG = {
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'

@@ -1,4 +1,3 @@
-
 import json
 import time
 import requests as _requests
@@ -236,7 +235,12 @@ def firebase_auth_view(request):
         # Get or create Django user
         user = User.objects.filter(email=email).first()
         if user is not None and user.has_usable_password():
-            return JsonResponse({'error': 'This email already has an account. Sign in with your password.'}, status=409)
+            if user.is_staff:
+                return JsonResponse({'error': 'Admin accounts must sign in with a password.'}, status=409)
+            # Google has verified the owner. Remove the old password, which
+            # may have been set by someone else using this email address.
+            user.set_unusable_password()
+            user.save(update_fields=['password'])
 
         if user is None:
             base_username = (

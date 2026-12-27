@@ -1,0 +1,177 @@
+{% extends "core/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+  .mg-greeting-time {
+    font-family: 'Playfair Display', serif;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════
+     WELCOME CARD
+══════════════════════════════════ -->
+<section class="mg-welcome-card mg-card" aria-labelledby="welcomeHeading">
+  <div class="mg-welcome-inner">
+    <div class="mg-welcome-text">
+      <h1 class="mg-welcome-heading" id="welcomeHeading">
+        Welcome,
+        <span class="mg-welcome-username">{{ welcome_name }}</span>! 👋
+      </h1>
+      <p class="mg-welcome-sub">Here's what's happening in your marketplace today.</p>
+    </div>
+    <div class="mg-welcome-stag" aria-hidden="true">
+      <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="43" cy="66" r="2" fill="currentColor"/>
+        <circle cx="57" cy="66" r="2" fill="currentColor"/>
+        <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     QUICK ACTIONS
+══════════════════════════════════ -->
+<section class="mg-section" aria-labelledby="quickActionsHeading">
+  <h2 class="mg-section-title" id="quickActionsHeading">Quick Actions</h2>
+  <div class="mg-quick-actions">
+
+    <a href="{% url 'create_listing' %}" class="mg-quick-action-card mg-card mg-qa-primary">
+      <span class="mg-qa-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </span>
+      <span class="mg-qa-label">Post a Listing</span>
+      <span class="mg-qa-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a href="{% url 'home' %}" class="mg-quick-action-card mg-card mg-qa-ghost">
+      <span class="mg-qa-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <span class="mg-qa-label">Browse Market</span>
+      <span class="mg-qa-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a href="{% url 'seller_inbox' %}" class="mg-quick-action-card mg-card mg-qa-ghost">
+      <span class="mg-qa-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      </span>
+      <span class="mg-qa-label">
+        My Inbox
+        {% if unread_messages_count %}<span class="mg-qa-badge">{{ unread_messages_count }}</span>{% endif %}
+      </span>
+      <span class="mg-qa-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a href="{% url 'my_listings' %}" class="mg-quick-action-card mg-card mg-qa-ghost">
+      <span class="mg-qa-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </span>
+      <span class="mg-qa-label">My Listings</span>
+      <span class="mg-qa-arrow" aria-hidden="true">→</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     RECENT LISTINGS
+══════════════════════════════════ -->
+<section class="mg-section" aria-labelledby="recentListingsHeading">
+  <div class="mg-section-header">
+    <h2 class="mg-section-title" id="recentListingsHeading">Recent on the Market</h2>
+    <a href="{% url 'home' %}" class="mg-section-link">View all →</a>
+  </div>
+
+  {% if listings %}
+  <div class="mg-listings-grid">
+    {% for listing in listings %}
+    <article class="mg-listing-card mg-card" aria-labelledby="listing-{{ listing.pk }}">
+
+      <!-- Image / Placeholder -->
+      <div class="mg-listing-img-wrap">
+        {% if listing.image %}
+          <img
+            class="mg-listing-img"
+            src="{{ listing.image.url }}"
+            alt="{{ listing.title }}"
+            loading="lazy"
+          >
+        {% else %}
+          <div class="mg-listing-img-placeholder" aria-hidden="true">
+            <svg class="mg-placeholder-stag" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="43" cy="66" r="2" fill="currentColor"/>
+              <circle cx="57" cy="66" r="2" fill="currentColor"/>
+              <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Card Body -->
+      <div class="mg-listing-body">
+        <div class="mg-listing-meta">
+          {% if listing.category %}
+            <span class="mg-badge">{{ listing.category }}</span>
+          {% endif %}
+        </div>
+        <h3 class="mg-listing-title" id="listing-{{ listing.pk }}">{{ listing.title }}</h3>
+        <div class="mg-listing-footer">
+          <span class="mg-price">₹{{ listing.price }}</span>
+          <span class="mg-listing-seller">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="12" height="12"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ listing.seller.username }}
+          </span>
+        </div>
+        <a href="{% url 'listing_detail' listing.pk %}" class="mg-listing-view-btn" aria-label="View listing: {{ listing.title }}">
+          View →
+        </a>
+      </div>
+
+    </article>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- Empty state -->
+  <div class="mg-empty-state mg-card">
+    <div class="mg-empty-stag" aria-hidden="true">
+      <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="43" cy="66" r="2" fill="currentColor"/>
+        <circle cx="57" cy="66" r="2" fill="currentColor"/>
+        <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="mg-empty-title">Nothing here yet.</p>
+    <p class="mg-empty-sub">Be the first to post!</p>
+    <a href="{% url 'create_listing' %}" class="mg-btn-primary">Post a Listing</a>
+  </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}

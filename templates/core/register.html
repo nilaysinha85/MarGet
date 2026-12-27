@@ -1,69 +1,164 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | MarGet</title>
-    <script>
-        (function(){var t=localStorage.getItem('marget-theme');if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();
-    </script>
-    <style>
-        :root { --bg: #17191B; --card: #222528; --text: #F0F1F2; --muted: #A7ADB4; --accent: #FFF4B7; --accent-hover: #6FB8A3; --border: #2E3236; --border-strong: #3F454B; --danger: #FF8A8A; --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif; --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        [data-theme="light"] .auth-body { --bg: #F5F5F0; --card: #FFFFFF; --text: #1A1A1A; --muted: #6B7280; --accent: #D4A017; --accent-hover: #2D8B70; --border: #E5E5E0; --border-strong: #D1D1CC; --danger: #DC2626; }
-        .auth-body, .auth-body *:not(script):not(style) { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
-        [data-theme="dark"] .theme-icon-moon { display: none; }
-        [data-theme="light"] .theme-icon-sun { display: none; }
-        .auth-theme-toggle { position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card); color: var(--muted); cursor: pointer; transition: color .2s, background .2s, border-color .2s; z-index: 100; }
-        .auth-theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
-
-        * { box-sizing: border-box; }
-        .auth-body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-        .auth-body a { text-decoration: none; }
-        .auth-card { width: 100%; max-width: 400px; padding: 36px 32px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-        .auth-logo { display: block; margin-bottom: 22px; text-align: center; font-family: var(--serif); font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-        .auth-logo span { color: var(--accent); }
-        .auth-card h1 { margin: 0 0 6px; text-align: center; font-family: var(--serif); font-size: 1.6rem; letter-spacing: -0.02em; }
-        .auth-sub { margin: 0 0 22px; text-align: center; color: var(--muted); font-size: 0.93rem; }
-        .auth-error { margin: 0 0 14px; padding: 11px 14px; background: rgba(255,138,138,0.08); border: 1px solid rgba(255,138,138,0.35); border-left: 3px solid var(--danger); border-radius: 8px; font-size: 0.92rem; }
-        .auth-card label { display: block; margin: 16px 0 7px; font-size: 0.88rem; font-weight: 600; }
-        .auth-card input { width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); font: 0.97rem var(--sans); transition: border-color .15s, box-shadow .15s; }
-        .auth-card input::placeholder { color: #7D848C; }
-        .auth-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(134,201,181,0.18); }
-        .auth-btn { width: 100%; margin-top: 24px; padding: 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #17191B; font: 700 0.97rem var(--sans); cursor: pointer; transition: background .15s, border-color .15s; }
-        .auth-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-        [data-theme="light"] .auth-btn { color: #FFFFFF; }
-        .auth-footer { margin: 22px 0 0; text-align: center; font-size: 0.9rem; color: var(--muted); }
-        .auth-footer a { color: var(--accent); font-weight: 600; }
-        .auth-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | MarGet</title>
+  <script>(function(){var t=localStorage.getItem('marget-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/dashboard.css' %}">
+  <style>
+    .mg-auth-body { overflow-y: auto; }
+    .mg-auth-left  { max-width: 460px; width: 100%; }
+    .mg-auth-box   { width: 100%; }
+    .mg-auth-right-title { font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--text); line-height: 1.25; margin-bottom: 16px; }
+    .mg-auth-right-desc  { font-size: 15px; line-height: 1.7; color: var(--muted); max-width: 340px; }
+    .mg-auth-features    { margin-top: 36px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+    .mg-auth-feat        { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-2); }
+    .mg-auth-feat-icon   { font-size: 20px; flex-shrink: 0; }
+    .mg-auth-stag-bg {
+      position: absolute; bottom: -30px; right: -30px;
+      width: 320px; height: 384px;
+      color: var(--gold); opacity: 0.06; pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .mg-auth-body { overflow-y: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="{% static 'core/auth.css' %}">
 </head>
-<body class="auth-body">
-    <button id="theme-toggle" class="auth-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
-    <div class="auth-card">
-        <a href="{% url 'home' %}" class="auth-logo">Mar<span>Get</span></a>
-        <h1>Create your account</h1>
-        <p class="auth-sub">Join your campus marketplace.</p>
-        {% if messages %}{% for message in messages %}<p class="auth-error">{{ message }}</p>{% endfor %}{% endif %}
-        <form method="POST">
-            {% csrf_token %}
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" placeholder="Choose a username" autocomplete="username" required>
-            <label for="email">Email address</label>
-            <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required>
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
-            <p style="margin:6px 0 0;font-size:0.8rem;color:var(--muted)">At least 8 characters.</p>
-            <label for="confirm_password">Confirm password</label>
-            <input type="password" id="confirm_password" name="confirm_password" placeholder="Enter password again" autocomplete="new-password" required>
-            <button type="submit" class="auth-btn">Create account</button>
-        </form>
-        <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+<body class="mg-auth-body">
+
+  <div class="mg-auth-left">
+    <div class="mg-auth-box">
+
+      <!-- Brand -->
+      <div class="mg-auth-brand">
+        <svg style="width:36px;height:43px;color:var(--gold);" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="43" cy="66" r="2" fill="currentColor"/>
+          <circle cx="57" cy="66" r="2" fill="currentColor"/>
+          <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span style="font-family:var(--serif);font-size:24px;font-weight:700;color:var(--text);">Mar<span style="color:var(--gold);">Get</span></span>
+      </div>
+
+      <h1 class="mg-auth-title">Create your account</h1>
+      <p class="mg-auth-subtitle">Join your campus marketplace. It's free.</p>
+
+      <!-- Django error messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="mg-toast error" style="margin-bottom:16px;position:static;animation:none;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Google Sign-In -->
+      <button id="google-signin-btn" class="mg-btn mg-btn-google" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Sign up with Google
+      </button>
+
+      <p id="google-signin-error" class="mg-error-inline" role="alert"></p>
+
+      <!-- Divider -->
+      <div class="mg-auth-divider">or register with email</div>
+
+      <!-- Registration form -->
+      <form method="POST" novalidate>
+        {% csrf_token %}
+        <div class="mg-form-group">
+          <label class="mg-label" for="username">Username</label>
+          <input class="mg-input" type="text" id="username" name="username"
+                 placeholder="Choose a username" autocomplete="username" required>
+        </div>
+        <div class="mg-form-group">
+          <label class="mg-label" for="email">Email address</label>
+          <input class="mg-input" type="email" id="email" name="email"
+                 placeholder="Enter your email" autocomplete="email" required>
+        </div>
+        <div class="mg-form-group">
+          <label class="mg-label" for="password">Password</label>
+          <input class="mg-input" type="password" id="password" name="password"
+                 placeholder="Create a password (min. 8 chars)" autocomplete="new-password" required>
+        </div>
+        <div class="mg-form-group">
+          <label class="mg-label" for="confirm_password">Confirm password</label>
+          <input class="mg-input" type="password" id="confirm_password" name="confirm_password"
+                 placeholder="Enter password again" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="mg-btn mg-btn-primary" style="width:100%;justify-content:center;margin-top:4px;">
+          Create Account
+        </button>
+      </form>
+
+      <p class="mg-auth-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+      <p class="mg-auth-footer" style="margin-top:8px;">
+        <a href="{% url 'home' %}" style="color:var(--muted);font-size:12px;">← Back to home</a>
+      </p>
     </div>
-    <script src="{% static 'core/theme-toggle.js' %}"></script>
+  </div>
+
+  <!-- Right decorative panel -->
+  <div class="mg-auth-right">
+    <svg class="mg-auth-stag-bg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="43" cy="66" r="2" fill="currentColor"/>
+      <circle cx="57" cy="66" r="2" fill="currentColor"/>
+      <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div style="text-align:center;color:var(--text-2);">
+      <div class="mg-auth-right-title">Join thousands of<br>students already<br>trading on MarGet.</div>
+      <p class="mg-auth-right-desc">Post your first listing in under 2 minutes. Connect with buyers and sellers right on campus.</p>
+      <div class="mg-auth-features">
+        <div class="mg-auth-feat"><span class="mg-auth-feat-icon">✨</span> Completely free to join</div>
+        <div class="mg-auth-feat"><span class="mg-auth-feat-icon">🚀</span> Post a listing in 2 minutes</div>
+        <div class="mg-auth-feat"><span class="mg-auth-feat-icon">🤝</span> Direct seller messaging</div>
+        <div class="mg-auth-feat"><span class="mg-auth-feat-icon">📚</span> Notes, services & more</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme toggle -->
+  <button class="mg-icon-btn mg-theme-toggle" id="themeToggle" aria-label="Toggle theme"
+          style="position:fixed;top:16px;right:16px;z-index:999;">
+    <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+
+  <script type="module" src="{% static 'core/firebase-auth.js' %}"></script>
+  <script>
+    document.getElementById('themeToggle').addEventListener('click', function() {
+      var html = document.documentElement;
+      var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('marget-theme', next);
+    });
+  </script>
 </body>
 </html>

@@ -1,135 +1,69 @@
+{% extends "core/base_dashboard.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Listings | MarGet</title>
-    <script>
-        (function(){var t=localStorage.getItem('marget-theme');if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();
-    </script>
-    <style>
-        :root { --bg: #17191B; --card: #222528; --card-alt: #25282B; --text: #F0F1F2; --muted: #A7ADB4; --accent: #FFF4B7; --accent-hover: #6FB8A3; --border: #2E3236; --border-strong: #3F454B; --danger: #FF8A8A; --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif; --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        [data-theme="light"] .ml-body { --bg: #F5F5F0; --card: #FFFFFF; --card-alt: #F0F0EB; --text: #1A1A1A; --muted: #6B7280; --accent: #D4A017; --accent-hover: #2D8B70; --border: #E5E5E0; --border-strong: #D1D1CC; --danger: #DC2626; }
-        .ml-body, .ml-body *:not(script):not(style) { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
-        [data-theme="dark"] .theme-icon-moon { display: none; }
-        [data-theme="light"] .theme-icon-sun { display: none; }
-        .ml-theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border-strong); border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s; }
-        .ml-theme-btn:hover { color: var(--accent); border-color: var(--accent); }
-        * { box-sizing: border-box; }
-        .ml-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
-        .ml-body a { text-decoration: none; color: inherit; }
-        .ml-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
-        .ml-logo { font-family: var(--serif); font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
-        .ml-logo span { color: var(--accent); }
-        .ml-nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.95rem; color: var(--muted); }
-        .ml-nav-links a:hover { color: var(--text); }
-        .ml-container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 64px; }
-        .ml-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
-        .ml-header h1 { margin: 0 0 6px; font-size: 2rem; letter-spacing: -0.02em; }
-        .ml-header p { margin: 0; color: var(--muted); }
-        .ml-btn { display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font-size: 0.9rem; font-weight: 600; font-family: inherit; text-decoration: none; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-        .ml-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .ml-btn-primary { background: var(--accent); border-color: var(--accent); color: #17191B; }
-        .ml-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #17191B; }
-        [data-theme="light"] .ml-btn-primary { color: #FFFFFF; }
-        [data-theme="light"] .ml-btn-primary:hover { color: #FFFFFF; }
-        .ml-btn-danger:hover { border-color: var(--danger); color: var(--danger); }
-        .ml-messages { list-style: none; margin: 0 0 24px; padding: 0; }
-        .ml-message { padding: 12px 16px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); background: var(--card); font-size: 0.95rem; }
-        .ml-message.error { border-left-color: var(--danger); }
-        .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        .ml-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: border-color 0.15s; }
-        .ml-card:hover { border-color: var(--border-strong); }
-        .ml-card-img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 14px; }
-        .ml-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-        .ml-type { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-        .ml-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); }
-        .ml-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6B7178; }
-        .ml-status.active { color: var(--accent); border-color: rgba(134,201,181,0.4); }
-        .ml-status.active::before { background: var(--accent); }
-        .ml-title { margin: 0 0 8px; font-size: 1.15rem; line-height: 1.3; }
-        .ml-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .ml-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.9rem; }
-        .ml-category { color: var(--muted); }
-        .ml-price { font-weight: 700; }
-        .ml-actions { display: flex; gap: 10px; margin-top: 16px; }
-        .ml-actions form { margin: 0; }
-        .ml-actions .ml-btn { padding: 8px 16px; }
-        .ml-empty { text-align: center; padding: 64px 24px; background: var(--card); border: 1px dashed var(--border-strong); border-radius: 12px; }
-        .ml-empty h2 { margin: 0 0 8px; font-size: 1.3rem; }
-        .ml-empty p { margin: 0 0 20px; color: var(--muted); }
-        @media (max-width: 600px) { .ml-nav { padding: 14px 16px; } .ml-container { padding: 28px 16px 48px; } .ml-header h1 { font-size: 1.6rem; } .ml-grid { grid-template-columns: 1fr; } }
-    </style>
-</head>
-<body class="ml-body">
 
-    <nav class="ml-nav">
-        <a href="{% url 'home' %}" class="ml-logo">Mar<span>Get</span></a>
-        <div class="ml-nav-links">
-            <a href="{% url 'home' %}">Browse</a>
-            <a href="{% url 'create_listing' %}">Create Listing</a>
-            <span style="color:var(--muted);font-size:0.9rem">{{ user.username }}</span>
-            <button class="ml-theme-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
-                <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
-        </div>
-    </nav>
+{% block title %}My Listings{% endblock %}
 
-    <main class="ml-container">
-        <header class="ml-header">
-            <div>
-                <h1>My Listings</h1>
-                <p>Manage the services and study resources you offer, {{ user.username }}.</p>
-            </div>
-            <a href="{% url 'create_listing' %}" class="ml-btn ml-btn-primary">+ Create Listing</a>
-        </header>
+{% block content %}
+<div class="mg-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <h1 class="mg-page-title">My Listings</h1>
+    <p class="mg-page-subtitle">Manage your services and study resources, {{ user.username }}.</p>
+  </div>
+  <a href="{% url 'create_listing' %}" class="mg-btn mg-btn-primary">+ Create Listing</a>
+</div>
 
-        {% if messages %}
-            <ul class="ml-messages">
-                {% for message in messages %}
-                    <li class="ml-message {{ message.tags }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        {% if listings %}
-            <div class="ml-grid">
-                {% for listing in listings %}
-                    <article class="ml-card">
-                        {% if listing.image %}
-                            <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="ml-card-img">
-                        {% endif %}
-                        <div class="ml-card-top">
-                            <span class="ml-type">{% if listing.listing_type == "service" %}Student Service{% else %}Study Resource{% endif %}</span>
-                            <span class="ml-status {% if listing.is_active %}active{% endif %}">{% if listing.is_active %}Active{% else %}Inactive{% endif %}</span>
-                        </div>
-                        <h2 class="ml-title">{{ listing.title }}</h2>
-                        <p class="ml-desc">{{ listing.description }}</p>
-                        <div class="ml-meta">
-                            <span class="ml-category">{{ listing.category }}</span>
-                            <span class="ml-price">{% if listing.price == 0 %}Free{% else %}₹{{ listing.price|floatformat:2 }}{% endif %}</span>
-                        </div>
-                        <div class="ml-actions">
-                            <a href="{% url 'edit_listing' listing.id %}" class="ml-btn">Edit</a>
-                            <form method="POST" action="{% url 'delete_listing' listing.id %}" onsubmit="return confirm('Are you sure you want to delete this listing? This action cannot be undone.');">
-                                {% csrf_token %}
-                                <button type="submit" class="ml-btn ml-btn-danger">Delete</button>
-                            </form>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
+{% if listings %}
+  <div class="mg-listings-grid">
+    {% for listing in listings %}
+      <article class="mg-listing-card">
+        {% if listing.image %}
+          <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="mg-listing-img" loading="lazy">
         {% else %}
-            <div class="ml-empty">
-                <h2>No listings yet</h2>
-                <p>Offer a skill or share study material with other students.</p>
-                <a href="{% url 'create_listing' %}" class="ml-btn ml-btn-primary">Create Your First Listing</a>
-            </div>
+          <div class="mg-listing-img-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/><path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="66" r="2" fill="currentColor"/><circle cx="57" cy="66" r="2" fill="currentColor"/><path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
         {% endif %}
-    </main>
 
-    <script src="{% static 'core/theme-toggle.js' %}"></script>
-</body>
-</html>
+        <div class="mg-listing-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            {% if listing.listing_type == "service" %}
+              <span class="mg-badge mg-badge-service">Service</span>
+            {% else %}
+              <span class="mg-badge mg-badge-resource">Study Resource</span>
+            {% endif %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border-2);color:{% if listing.is_active %}var(--green){% else %}var(--muted){% endif %};">
+              {% if listing.is_active %}● Active{% else %}○ Inactive{% endif %}
+            </span>
+          </div>
+          <h3 class="mg-listing-title">{{ listing.title }}</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.5;">{{ listing.description|truncatewords:20 }}</p>
+          <p style="font-size:12px;color:var(--muted);">{{ listing.category }}</p>
+        </div>
+
+        <div class="mg-listing-footer">
+          <span class="mg-price {% if listing.price == 0 %}mg-price-free{% endif %}">
+            {% if listing.price == 0 %}Free{% else %}₹{{ listing.price|floatformat:2 }}{% endif %}
+          </span>
+          <div style="display:flex;gap:8px;">
+            <a href="{% url 'edit_listing' listing.id %}" class="mg-btn mg-btn-ghost" style="padding:7px 14px;font-size:13px;">Edit</a>
+            <form method="POST" action="{% url 'delete_listing' listing.id %}"
+                  onsubmit="return confirm('Delete this listing? This cannot be undone.');" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="mg-btn mg-btn-danger" style="padding:7px 14px;font-size:13px;">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="mg-card">
+    <div class="mg-empty">
+      <svg class="mg-empty-stag" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/><path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="66" r="2" fill="currentColor"/><circle cx="57" cy="66" r="2" fill="currentColor"/><path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <p class="mg-empty-title">No listings yet</p>
+      <p class="mg-empty-desc">Offer a skill or share a study resource with other students on campus.</p>
+      <a href="{% url 'create_listing' %}" class="mg-btn mg-btn-primary">Create Your First Listing</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

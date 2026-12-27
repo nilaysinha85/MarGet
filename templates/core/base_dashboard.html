@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} | MarGet</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'core/dashboard.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="mg-body">
+
+  <!-- Theme init: runs before paint to avoid flash -->
+  <script>(function(){var t=localStorage.getItem('marget-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       TOPBAR
+  ═══════════════════════════════════════════════════════════════ -->
+  <header class="mg-topbar" role="banner">
+
+    <!-- Left: Toggle + Logo -->
+    <div class="mg-topbar-left">
+      <button class="mg-sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+        <span class="mg-hamburger-line"></span>
+        <span class="mg-hamburger-line"></span>
+        <span class="mg-hamburger-line"></span>
+      </button>
+
+      <a href="{% url 'dashboard' %}" class="mg-brand" aria-label="MarGet home">
+        <svg class="mg-logo-svg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M35 55 L25 35 L15 20 M25 35 L18 28 M25 35 L30 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M65 55 L75 35 L85 20 M75 35 L82 28 M75 35 L70 25" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="70" rx="18" ry="22" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M44 85 Q50 93 56 85" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="43" cy="66" r="2" fill="currentColor"/>
+          <circle cx="57" cy="66" r="2" fill="currentColor"/>
+          <path d="M33 60 L38 52 L42 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M67 60 L62 52 L58 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M40 88 L38 105 M60 88 L62 105" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="mg-brand-name">MarGet</span>
+      </a>
+    </div>
+
+    <!-- Center: Search -->
+    <div class="mg-topbar-center">
+      <form class="mg-search-form" action="{% url 'home' %}" method="GET" role="search">
+        <div class="mg-search-wrap">
+          <svg class="mg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            class="mg-input mg-search-input"
+            type="search"
+            name="q"
+            placeholder="Search listings…"
+            value="{{ request.GET.q }}"
+            aria-label="Search marketplace"
+            autocomplete="off"
+          >
+        </div>
+      </form>
+    </div>
+
+    <!-- Right: Notifications + Theme + Avatar -->
+    <div class="mg-topbar-right">
+
+      <!-- Notification Bell -->
+      <a href="{% url 'seller_inbox' %}" class="mg-icon-btn mg-notif-btn" aria-label="Inbox{% if unread_messages_count %} ({{ unread_messages_count }} unread){% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        {% if unread_messages_count %}
+          <span class="mg-badge-dot" aria-hidden="true">{{ unread_messages_count }}</span>
+        {% endif %}
+      </a>
+
+      <!-- Theme Toggle -->
+      <button class="mg-icon-btn mg-theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="mg-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="mg-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Avatar + Dropdown -->
+      <div class="mg-avatar-wrap" id="avatarWrap">
+        <button class="mg-avatar-btn" id="avatarBtn" aria-haspopup="true" aria-expanded="false" aria-label="User menu for {{ request.user.username }}">
+          <span class="mg-avatar-circle" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+        </button>
+        <div class="mg-dropdown" id="avatarDropdown" role="menu" aria-hidden="true">
+          <div class="mg-dropdown-header">
+            <strong>{{ request.user.username }}</strong>
+            <small>{{ request.user.email }}</small>
+          </div>
+          <div class="mg-dropdown-divider"></div>
+          <a href="{% url 'my_listings' %}" class="mg-dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            My Listings
+          </a>
+          <div class="mg-dropdown-divider"></div>
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="mg-dropdown-item mg-dropdown-signout" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SIDEBAR
+  ═══════════════════════════════════════════════════════════════ -->
+  <aside class="mg-sidebar" id="mgSidebar" aria-label="Main navigation">
+    <nav class="mg-nav" role="navigation">
+      <ul class="mg-nav-list" role="list">
+
+        <li>
+          <a href="{% url 'dashboard' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'dashboard' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <span class="mg-nav-label">Dashboard</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'home' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'home' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <span class="mg-nav-label">Browse Market</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'create_listing' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'create_listing' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'create_listing' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </span>
+            <span class="mg-nav-label">Post Listing</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'my_listings' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'my_listings' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'my_listings' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </span>
+            <span class="mg-nav-label">My Listings</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'seller_inbox' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'seller_inbox' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'seller_inbox' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </span>
+            <span class="mg-nav-label">
+              Inbox
+              {% if unread_messages_count %}<span class="mg-nav-badge">{{ unread_messages_count }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'my_sent_inquiries' %}"
+             class="mg-nav-item {% if request.resolver_match.url_name == 'my_sent_inquiries' %}active{% endif %}"
+             aria-current="{% if request.resolver_match.url_name == 'my_sent_inquiries' %}page{% else %}false{% endif %}">
+            <span class="mg-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </span>
+            <span class="mg-nav-label">My Inquiries</span>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+
+    <!-- Sidebar collapse toggle (bottom) -->
+    <button class="mg-sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar">
+      <svg class="mg-collapse-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- Sidebar overlay for mobile -->
+  <div class="mg-sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════════════════ -->
+  <main class="mg-main" id="mg-main" role="main">
+
+    <!-- Django Messages as Toasts -->
+    {% if messages %}
+    <div class="mg-toast-container" aria-live="polite" aria-atomic="false">
+      {% for message in messages %}
+      <div class="mg-toast {{ message.tags }}" role="alert">
+        <span class="mg-toast-msg">{{ message }}</span>
+        <button class="mg-toast-close" aria-label="Dismiss notification">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'core/dashboard.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

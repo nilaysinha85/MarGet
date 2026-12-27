@@ -1,0 +1,69 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F2ED">
+  <title>MarGet — Campus marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/landing.css' %}">
+</head>
+<body class="landing-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="landing-header">
+    <a class="landing-brand" href="{% url 'home' %}" aria-label="MarGet home">MarGet</a>
+    <nav class="landing-nav" aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a class="landing-login" href="{% url 'login' %}">Sign in</a>
+      <a class="landing-join" href="{% url 'register' %}">Create account</a>
+      <button class="landing-theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="landing-intro" aria-labelledby="intro-title">
+      <p class="landing-kicker">For students, on campus</p>
+      <h1 id="intro-title">Find what you need.<br>Share what you know.</h1>
+      <p class="landing-lede">MarGet is a place to find student services and study resources, post your own, and contact sellers directly.</p>
+      <div class="landing-actions">
+        <a class="landing-join landing-join-large" href="{% url 'register' %}">Create a free account</a>
+        <a class="landing-secondary" href="{% url 'login' %}">Sign in to MarGet</a>
+      </div>
+    </section>
+
+    <section class="landing-section" id="features" aria-labelledby="features-title">
+      <div class="landing-section-head">
+        <div><p class="landing-kicker">What you can do</p><h2 id="features-title">A practical marketplace for campus life</h2></div>
+        <p>Browse offers from students, share useful materials, and keep conversations tied to each listing.</p>
+      </div>
+      <div class="landing-feature-list">
+        <article><span class="feature-index">01</span><div><h3>Find services</h3><p>Look for tutoring, design help, and other student offers.</p></div><a href="{% url 'login' %}">Browse services</a></article>
+        <article><span class="feature-index">02</span><div><h3>Share study resources</h3><p>Post notes and other materials with a clear description and price.</p></div><a href="{% url 'register' %}">Post a resource</a></article>
+        <article><span class="feature-index">03</span><div><h3>Contact the seller</h3><p>Ask questions and continue the discussion in one conversation.</p></div><a href="{% url 'login' %}">See how it works</a></article>
+      </div>
+    </section>
+
+    <section class="landing-section landing-how" id="how-it-works" aria-labelledby="how-title">
+      <p class="landing-kicker">Getting started</p>
+      <h2 id="how-title">Three steps to get going</h2>
+      <ol class="landing-steps">
+        <li><strong>Create an account</strong><span>Register with email or continue with Google.</span></li>
+        <li><strong>Browse or post</strong><span>Search by keyword, type, or category, or add your own listing.</span></li>
+        <li><strong>Start a conversation</strong><span>Contact a seller from the listing and follow replies in your inbox.</span></li>
+      </ol>
+    </section>
+
+    <section class="landing-cta" aria-labelledby="cta-title">
+      <div><p class="landing-kicker">MarGet</p><h2 id="cta-title">Ready to take a look?</h2><p>Make an account to browse the marketplace and contact students.</p></div>
+      <a class="landing-join landing-join-large" href="{% url 'register' %}">Create a free account</a>
+    </section>
+  </main>
+
+  <footer class="landing-footer"><a class="landing-brand" href="{% url 'home' %}">MarGet</a><span>Campus services and study resources.</span><a href="{% url 'login' %}">Sign in</a></footer>
+  <script src="{% static 'core/theme-toggle.js' %}"></script>
+</body>
+</html>

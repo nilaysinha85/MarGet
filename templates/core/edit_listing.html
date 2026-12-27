@@ -1,178 +1,75 @@
+{% extends "core/base_dashboard.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Listing | MarGet</title>
+{% block title %}Edit Listing{% endblock %}
 
-    <script>
-        (function(){var t=localStorage.getItem('marget-theme');if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();
-    </script>
+{% block content %}
+<a href="{% url 'my_listings' %}" class="mg-btn mg-btn-ghost"
+   style="margin-bottom:20px;display:inline-flex;padding:8px 16px;font-size:13px;">← Back to My Listings</a>
 
-    <!-- Self-contained page: all styles are .edit-* so old rules in style.css can't clash -->
-    <style>
-        :root {
-            --bg: #17191B; --card: #222528; --card-alt: #25282B; --text: #F0F1F2;
-            --muted: #A7ADB4; --accent: #FFF4B7; --accent-hover: #6FB8A3;
-            --border: #2E3236; --border-strong: #3F454B; --danger: #FF8A8A;
-            --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-            --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-        [data-theme="light"] .edit-body {
-            --bg: #F5F5F0; --card: #FFFFFF; --card-alt: #F0F0EB; --text: #1A1A1A;
-            --muted: #6B7280; --accent: #D4A017; --accent-hover: #2D8B70;
-            --border: #E5E5E0; --border-strong: #D1D1CC; --danger: #DC2626;
-        }
-        .edit-body, .edit-body *:not(script):not(style) {
-            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        [data-theme="dark"] .theme-icon-moon { display: none; }
-        [data-theme="light"] .theme-icon-sun { display: none; }
+<div class="mg-page-header" style="margin-bottom:20px;">
+  <h1 class="mg-page-title">Edit Listing</h1>
+  <p class="mg-page-subtitle">Update your details and save your changes.</p>
+</div>
 
-        * { box-sizing: border-box; }
-        .edit-body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-        .edit-body a { text-decoration: none; color: inherit; }
+<div class="mg-card" style="max-width:680px;">
+  <form method="POST" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
 
-        .edit-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
-        .edit-logo { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
-        .edit-logo span { color: var(--accent); }
-        .edit-nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.93rem; color: var(--muted); }
-        .edit-nav-links a:hover { color: var(--text); }
+    <div class="mg-form-group">
+      <label class="mg-label" for="title">Listing Title <span style="color:var(--gold);">*</span></label>
+      <input class="mg-input" type="text" id="title" name="title" maxlength="150"
+             value="{{ form_data.title|default:listing.title }}" required>
+    </div>
 
-        .edit-theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border-strong); border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s; }
-        .edit-theme-btn:hover { color: var(--accent); border-color: var(--accent); }
-
-        .edit-wrapper { max-width: 680px; margin: 0 auto; padding: 48px 24px 72px; }
-        .edit-back { display: inline-block; margin-bottom: 20px; font-size: 0.9rem; color: var(--muted); }
-        .edit-back:hover { color: var(--accent); }
-
-        .edit-card { padding: 36px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-        .edit-card h1 { margin: 0 0 6px; font-family: var(--serif); font-size: 2rem; letter-spacing: -0.02em; }
-        .edit-intro { margin: 0 0 8px; color: var(--muted); }
-
-        .edit-message { margin: 18px 0 0; padding: 12px 16px; background: rgba(255,138,138,0.08); border: 1px solid rgba(255,138,138,0.35); border-left: 3px solid var(--danger); border-radius: 8px; color: var(--text); font-size: 0.93rem; }
-
-        .edit-group { margin: 22px 0 0; }
-        .edit-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; }
-        .edit-group input, .edit-group select, .edit-group textarea { width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); font: 0.97rem var(--sans); transition: border-color .15s, box-shadow .15s; }
-        .edit-group textarea { min-height: 140px; resize: vertical; }
-        .edit-group select { cursor: pointer; }
-        .edit-group input:focus, .edit-group select:focus, .edit-group textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(134,201,181,0.18); }
-        .edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-        .edit-group input[type="file"] { padding: 10px 14px; cursor: pointer; }
-        .edit-group input[type="file"]::file-selector-button { padding: 6px 16px; margin-right: 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #17191B; font: 600 0.85rem var(--sans); cursor: pointer; }
-        .edit-current-image { margin-bottom: 14px; }
-        .edit-current-image img { max-width: 100%; max-height: 260px; border-radius: 10px; border: 1px solid var(--border); object-fit: cover; }
-        .edit-remove-image { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.88rem; color: var(--danger); cursor: pointer; }
-        .edit-remove-image input { accent-color: var(--danger); }
-
-        .edit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
-        .edit-btn { padding: 11px 22px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #17191B; font: 700 0.93rem var(--sans); cursor: pointer; transition: background .15s, border-color .15s; }
-        .edit-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-        [data-theme="light"] .edit-btn { color: #FFFFFF; background: #D4A017; border-color: #D4A017; }
-        [data-theme="light"] .edit-btn:hover { background: #2D8B70; border-color: #2D8B70; }
-        .edit-cancel { color: var(--muted); font-size: 0.93rem; }
-        .edit-cancel:hover { color: var(--text); }
-
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-        @media (max-width: 600px) {
-            .edit-nav { padding: 14px 16px; }
-            .edit-wrapper { padding: 28px 14px 48px; }
-            .edit-card { padding: 24px 20px; }
-            .edit-card h1 { font-size: 1.6rem; }
-            .edit-row { grid-template-columns: 1fr; gap: 0; }
-        }
-    </style>
-</head>
-
-<body class="edit-body">
-
-    <header class="edit-nav">
-        <a href="{% url 'home' %}" class="edit-logo">Mar<span>Get</span></a>
-        <nav class="edit-nav-links">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'my_listings' %}">My Listings</a>
-            <button class="edit-theme-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
-                <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
-        </nav>
-    </header>
-
-    <main class="edit-wrapper">
-
-        <a href="{% url 'my_listings' %}" class="edit-back">← Back to my listings</a>
-
-        <div class="edit-card">
-
-            <h1>Edit listing</h1>
-            <p class="edit-intro">Update your details and save your changes.</p>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="edit-message">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-
-                <div class="edit-group">
-                    <label for="title">Listing Title *</label>
-                    <input type="text" id="title" name="title" maxlength="150" value="{{ form_data.title|default:listing.title }}" required>
-                </div>
-
-                <div class="edit-row">
-                    <div class="edit-group">
-                        <label for="listing_type">Listing Type *</label>
-                        <select id="listing_type" name="listing_type" required>
-                            <option value="service" {% if form_data.listing_type|default:listing.listing_type == "service" %}selected{% endif %}>Student Service</option>
-                            <option value="resource" {% if form_data.listing_type|default:listing.listing_type == "resource" %}selected{% endif %}>Study Resource</option>
-                        </select>
-                    </div>
-                    <div class="edit-group">
-                        <label for="price">Price (₹) *</label>
-                        <input type="number" id="price" name="price" min="0" max="999999.99" step="0.01" value="{{ form_data.price|default:listing.price }}" required>
-                    </div>
-                </div>
-
-                <div class="edit-group">
-                    <label for="category">Category *</label>
-                    <input type="text" id="category" name="category" maxlength="100" value="{{ form_data.category|default:listing.category }}" required>
-                </div>
-
-                <div class="edit-group">
-                    <label for="description">Description *</label>
-                    <textarea id="description" name="description" required>{{ form_data.description|default:listing.description }}</textarea>
-                </div>
-
-                <div class="edit-group">
-                    <label for="image">Listing Image</label>
-                    {% if listing.image %}
-                        <div class="edit-current-image">
-                            <img src="{{ listing.image.url }}" alt="Current listing image">
-                            <label class="edit-remove-image">
-                                <input type="checkbox" name="remove_image" value="1"> Remove image
-                            </label>
-                        </div>
-                    {% endif %}
-                    <input type="file" id="image" name="image" accept="image/*">
-                </div>
-
-                <div class="edit-actions">
-                    <button type="submit" class="edit-btn">Save changes</button>
-                    <a href="{% url 'my_listings' %}" class="edit-cancel">Cancel</a>
-                </div>
-
-            </form>
-
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="mg-form-group">
+        <label class="mg-label" for="listing_type">Type <span style="color:var(--gold);">*</span></label>
+        <select class="mg-input mg-select" id="listing_type" name="listing_type" required>
+          <option value="service" {% if form_data.listing_type|default:listing.listing_type == "service" %}selected{% endif %}>Student Service</option>
+          <option value="resource" {% if form_data.listing_type|default:listing.listing_type == "resource" %}selected{% endif %}>Study Resource</option>
+        </select>
+      </div>
+      <div class="mg-form-group">
+        <label class="mg-label" for="price">Price (₹) <span style="color:var(--gold);">*</span></label>
+        <div style="position:relative;">
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:700;pointer-events:none;">₹</span>
+          <input class="mg-input" style="padding-left:30px;" type="number" id="price" name="price"
+                 min="0" max="999999.99" step="0.01"
+                 value="{{ form_data.price|default:listing.price }}" required>
         </div>
+      </div>
+    </div>
 
-    </main>
+    <div class="mg-form-group">
+      <label class="mg-label" for="category">Category <span style="color:var(--gold);">*</span></label>
+      <input class="mg-input" type="text" id="category" name="category" maxlength="100"
+             value="{{ form_data.category|default:listing.category }}" required>
+    </div>
 
-    <script src="{% static 'core/theme-toggle.js' %}"></script>
-</body>
-</html>
+    <div class="mg-form-group">
+      <label class="mg-label" for="description">Description <span style="color:var(--gold);">*</span></label>
+      <textarea class="mg-textarea" id="description" name="description" required>{{ form_data.description|default:listing.description }}</textarea>
+    </div>
+
+    <div class="mg-form-group">
+      <label class="mg-label" for="image">Listing Image</label>
+      {% if listing.image %}
+        <div style="margin-bottom:12px;">
+          <img src="{{ listing.image.url }}" alt="Current image"
+               style="max-width:200px;border-radius:8px;border:1px solid var(--border);">
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" name="remove_image" value="1"> Remove current image
+          </label>
+        </div>
+      {% endif %}
+      <input class="mg-input" style="padding:9px;" type="file" id="image" name="image" accept="image/*">
+      <p style="font-size:12px;color:var(--muted);margin-top:5px;">Upload a new image to replace the current one.</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid var(--border);">
+      <button type="submit" class="mg-btn mg-btn-primary">Save Changes</button>
+      <a href="{% url 'my_listings' %}" class="mg-btn mg-btn-ghost" style="color:var(--muted);">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

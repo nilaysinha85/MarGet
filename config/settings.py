@@ -132,3 +132,18 @@ MAILERS = {
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Firebase configuration
+FIREBASE_CONFIG = {
+    'apiKey': 'AIzaSyCxNoaPRhdSCQf2gf_WQE44_Rg-Z2zTYaY',
+    'authDomain': 'marget-2010d.firebaseapp.com',
+    'projectId': 'marget-2010d',
+    'storageBucket': 'marget-2010d.firebasestorage.app',
+    'messagingSenderId': '880933051327',
+    'appId': '1:880933051327:web:13c693ffb6362f13525f0a',
+    'measurementId': 'G-Q1YSQB4ZGX',
+}
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'dashboard'

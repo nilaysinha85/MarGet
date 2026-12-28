@@ -97,6 +97,9 @@
           <input class="mg-input" type="password" id="password" name="password"
                  placeholder="Enter your password" autocomplete="current-password" required>
         </div>
+        <p style="text-align:right;margin:-6px 0 12px;font-size:13px;">
+          <a href="{% url 'password_reset' %}" style="color:var(--gold);">Forgot password?</a>
+        </p>
         <button type="submit" class="mg-btn mg-btn-primary" style="width:100%;justify-content:center;margin-top:4px;">
           Sign In
         </button>

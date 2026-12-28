@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset password | MarGet</title>
+  <script>(function(){var t=localStorage.getItem('marget-theme-v2')||localStorage.getItem('marget-theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'core/auth.css' %}">
+  <style>
+    .mg-reset { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .mg-reset-card { width: 100%; max-width: 420px; }
+    .mg-reset-card .mg-btn { width: 100%; justify-content: center; }
+    .mg-reset-card .errorlist { list-style: none; font-size: 13px; color: #d9534f; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <main class="mg-reset">
+    <div class="mg-reset-card">
+      {% block body %}{% endblock %}
+      <p class="mg-auth-footer"><a href="{% url 'login' %}">Back to sign in</a></p>
+    </div>
+  </main>
+</body>
+</html>

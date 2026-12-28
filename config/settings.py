@@ -126,11 +126,27 @@ STATICFILES_DIRS = [
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_USER = os.environ.get('EMAIL_USER', '')
+
+if EMAIL_USER:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': 'smtp.gmail.com',
+                'port': 587,
+                'use_tls': True,
+                'username': EMAIL_USER,
+                'password': os.environ.get('EMAIL_PASSWORD', ''),
+                'timeout': 15,
+            },
+        },
+    }
+    DEFAULT_FROM_EMAIL = f'MarGet <{EMAIL_USER}>'
+else:
+    MAILERS = {
+        'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'},
+    }
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

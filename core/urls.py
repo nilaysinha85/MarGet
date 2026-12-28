@@ -1,5 +1,6 @@
 
-from django.urls import path
+from django.urls import path, reverse_lazy
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
@@ -7,6 +8,24 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("login/", views.user_login, name="login"),
     path("logout/", views.user_logout, name="logout"),
+
+    # Password reset (built into Django)
+    path("password-reset/", auth_views.PasswordResetView.as_view(
+        template_name="core/reset/form.html",
+        email_template_name="core/reset/email.txt",
+        subject_template_name="core/reset/subject.txt",
+        success_url=reverse_lazy("password_reset_done"),
+    ), name="password_reset"),
+    path("password-reset/sent/", auth_views.PasswordResetDoneView.as_view(
+        template_name="core/reset/sent.html",
+    ), name="password_reset_done"),
+    path("reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
+        template_name="core/reset/confirm.html",
+        success_url=reverse_lazy("password_reset_complete"),
+    ), name="password_reset_confirm"),
+    path("reset/done/", auth_views.PasswordResetCompleteView.as_view(
+        template_name="core/reset/complete.html",
+    ), name="password_reset_complete"),
 
     # New views
     path("dashboard/", views.dashboard, name="dashboard"),

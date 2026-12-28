@@ -2,7 +2,9 @@
 
 A simple marketplace for sharing **services** and **study resources**. Marget lets people publish listings, discover what others offer, and contact sellers through a private, listing-based conversation.
 
-> Built with Django, Python, and SQLite. This repository is a personal project and is currently set up for local development.
+**Live site:** https://marget.pythonanywhere.com
+
+> Built with Django, Python, and SQLite. A personal project, hosted on PythonAnywhere.
 
 ## Contents
 
@@ -19,7 +21,10 @@ A simple marketplace for sharing **services** and **study resources**. Marget le
 
 ## What you can do
 
-- Create an account, sign in, and sign out.
+- Create an account, sign in (including with Google), and sign out.
+- Choose seller, buyer, or just exploring after signing in.
+- Chat with new messages appearing every few seconds, without reloading.
+- Switch between light (default) and dark themes.
 - Publish a service or study resource listing with a description, category, price, and optional image.
 - Edit or delete your own listings.
 - Browse active listings and search by title, description, category, or seller name.
@@ -49,14 +54,10 @@ Install Python 3.12+ and Git. On Windows, make sure the Python launcher (`py`) o
 
 ### 2. Clone the GitHub repository
 
-Replace the example account with the GitHub username or organization that hosts this repository. If you have the repository's HTTPS or SSH clone URL, you can use that directly.
-
 ```bash
-git clone https://github.com/<your-github-username>/marget.git
-cd marget
+git clone https://github.com/nilaysinha85/MarGet.git
+cd MarGet
 ```
-
-For a private repository, configure GitHub authentication before cloning.
 
 ### 3. Create a virtual environment
 
@@ -90,7 +91,15 @@ When the environment is active, your terminal prompt usually shows `(.venv)`.
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
-Create a .env file next to manage.py containing SECRET_KEY=your-own-random-key.
+
+Create a `.env` file next to `manage.py`:
+
+```text
+SECRET_KEY=your-own-random-key
+DEBUG=True
+```
+
+Never commit this file.
 
 ### 5. Create the database tables
 
@@ -172,9 +181,19 @@ python manage.py collectstatic
 
 ## Configuration and deployment notes
 
-The checked-in settings in `config/settings.py` are intended for development: they use SQLite, enable debug mode, and contain a development secret key. Uploaded images are stored under `media/` and are served by Django while debug mode is enabled.
+The live site runs on PythonAnywhere. `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS` are read from environment variables, and `DEBUG` is off unless set to `True`. The database is SQLite.
 
-Before deploying to a public server, configure the application for production. At a minimum, use a secret key supplied through an environment variable, turn off debug mode, set `ALLOWED_HOSTS`, configure HTTPS and secure cookie settings, choose an appropriate production database, and arrange hosting and backups for static and uploaded media files. Do not reuse the development secret key in a public deployment.
+To deploy changes, push to GitHub, then in a PythonAnywhere Bash console:
+
+```bash
+cd ~/MarGet
+git pull
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+```
+
+Then click **Reload** on the PythonAnywhere **Web** tab.
 
 ## Troubleshooting
 

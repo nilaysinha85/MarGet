@@ -4,6 +4,8 @@ import requests as _requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth import login as django_login
+from django.contrib.auth.signals import user_logged_in
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -143,6 +145,12 @@ def _welcome_name(user):
 # ---------------------------------------------------------------------------
 # Authentication views
 # ---------------------------------------------------------------------------
+
+@receiver(user_logged_in)
+def _flag_role_popup(sender, request, user, **kwargs):
+    """Runs on every login: password, register and Google."""
+    request.session['show_role_popup'] = True
+
 
 def register(request):
     if request.method == 'POST':
@@ -297,6 +305,8 @@ def dashboard(request):
         'listings': listings,
         'unread_messages_count': unread_messages_count,
         'welcome_name': _welcome_name(request.user),
+        # pop() removes the flag, so a refresh will not show it again
+        'show_role_popup': request.session.pop('show_role_popup', False),
     })
 
 

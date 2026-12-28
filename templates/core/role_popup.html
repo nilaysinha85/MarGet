@@ -1,0 +1,88 @@
+<dialog class="mg-role" id="rolePopup" aria-labelledby="roleTitle" tabindex="-1" autofocus>
+    <h2 class="mg-role-title" id="roleTitle">Hi {{ request.user.first_name|default:request.user.username }},</h2>
+    <p class="mg-role-sub">Are you a seller or a buyer?</p>
+  
+    <div class="mg-role-options">
+      <a class="mg-role-option" href="{% url 'create_listing' %}">
+        <strong>Seller</strong>
+        <span>Post a service or study resource</span>
+      </a>
+      <a class="mg-role-option" href="{% url 'browse' %}">
+        <strong>Buyer</strong>
+        <span>See all listings</span>
+      </a>
+    </div>
+  
+    <form method="dialog">
+      <button class="mg-role-skip">Just exploring</button>
+    </form>
+  </dialog>
+  
+  <style>
+    .mg-role {
+      margin: auto;
+      width: min(440px, calc(100% - 32px));
+      max-height: calc(100vh - 32px);
+      padding: 32px 28px 20px;
+      text-align: center;
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface) 62%, transparent);
+      border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .35),
+                  inset 0 1px 0 color-mix(in srgb, var(--text) 14%, transparent);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+    }
+    .mg-role:focus, .mg-role:focus-visible { outline: none !important; }
+    .mg-role[open] { animation: mg-role-in .25s ease-out; }
+    .mg-role::backdrop {
+      background: rgba(10, 10, 10, .45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .mg-role-title { font-size: 1.5rem; overflow-wrap: anywhere; }
+    .mg-role-sub { margin-top: 6px; color: var(--muted); }
+    .mg-role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 14px; }
+    .mg-role-option {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 20px 12px;
+      color: var(--text);
+      text-decoration: none;
+      background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+      border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+      border-radius: 14px;
+      transition: border-color .2s, background-color .2s;
+    }
+    .mg-role-option strong { font-size: 1.05rem; color: var(--gold); }
+    .mg-role-option span { font-size: .8rem; color: var(--muted); }
+    .mg-role-option:hover {
+      border-color: var(--gold);
+      background: color-mix(in srgb, var(--gold) 12%, transparent);
+    }
+    .mg-role-skip {
+      padding: 8px 14px;
+      font: inherit;
+      font-size: .9rem;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .mg-role-skip:hover { color: var(--text); text-decoration: underline; }
+    .mg-role-option:focus-visible,
+    .mg-role-skip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    @keyframes mg-role-in { from { opacity: 0; transform: scale(.96); } }
+    @media (max-width: 420px) { .mg-role-options { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .mg-role[open] { animation: none; } }
+  </style>
+  
+  <script>
+    const rolePopup = document.getElementById('rolePopup');
+    rolePopup.showModal();
+    rolePopup.focus(); // so neither option looks pre-selected
+  </script>

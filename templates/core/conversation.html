@@ -1,5 +1,5 @@
 {% extends "core/base_dashboard.html" %}
-{% load static %}
+{% load static safety_tags %}
 {% block title %}Conversation — {{ inquiry.listing.title }}{% endblock %}
 
 {% block content %}
@@ -19,6 +19,16 @@
       {% else %}Seller: <strong style="color:var(--text);">{{ inquiry.listing.seller.username }}</strong>{% endif %}
     </p>
   </div>
+
+  {% if is_seller %}
+    {% include "core/block_button.html" with other=inquiry.sender %}
+  {% else %}
+    {% include "core/block_button.html" with other=inquiry.listing.seller %}
+  {% endif %}
+  {% if inquiry.sender|is_blocked_with:inquiry.listing.seller %}
+    <p style="color:var(--muted);margin:12px 0;">Messaging is blocked in this conversation.</p>
+    <style>#reply-form { display: none; }</style>
+  {% endif %}
 
   <!-- Original inquiry -->
   <div style="padding:16px;background:var(--bg-deep);border:1px solid var(--border);border-radius:10px;margin-bottom:24px;">

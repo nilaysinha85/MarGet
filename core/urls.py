@@ -1,7 +1,7 @@
 
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
-from . import views
+from . import safety, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -26,6 +26,10 @@ urlpatterns = [
     path("reset/done/", auth_views.PasswordResetCompleteView.as_view(
         template_name="core/reset/complete.html",
     ), name="password_reset_complete"),
+
+    path("listings/<int:listing_id>/report/", safety.report_listing, name="report_listing"),
+    path("listings/<int:listing_id>/sold/", safety.toggle_sold, name="toggle_sold"),
+    path("users/<int:user_id>/block/", safety.toggle_block, name="toggle_block"),
 
     # New views
     path("dashboard/", views.dashboard, name="dashboard"),
@@ -64,7 +68,7 @@ urlpatterns = [
 
     path(
         "listings/<int:listing_id>/contact/",
-        views.contact_seller,
+        safety.guard_contact(views.contact_seller),
         name="contact_seller",
     ),
 
@@ -88,7 +92,7 @@ urlpatterns = [
 
     path(
         "inquiries/<int:inquiry_id>/conversation/",
-        views.conversation,
+        safety.guard_conversation(views.conversation),
         name="conversation",
     ),
 ]

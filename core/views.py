@@ -292,7 +292,7 @@ def firebase_auth_view(request):
 @login_required(login_url='login')
 def dashboard(request):
     # Recent 6 active listings
-    listings = Listing.objects.filter(is_active=True).select_related('seller')[:6]
+    listings = Listing.objects.filter(is_active=True, is_sold=False).select_related('seller')[:6]
 
     # Unread messages count
     unread_messages_count = Message.objects.filter(
@@ -316,7 +316,7 @@ def dashboard(request):
 
 @login_required(login_url='login')
 def browse(request):
-    listings = Listing.objects.filter(is_active=True).select_related('seller')
+    listings = Listing.objects.filter(is_active=True, is_sold=False).select_related('seller')
 
     search_query = request.GET.get('q', '').strip()
     selected_type = request.GET.get('type', '').strip()
@@ -342,7 +342,7 @@ def browse(request):
         listings = listings.filter(category__iexact=selected_category)
 
     categories = (
-        Listing.objects.filter(is_active=True)
+        Listing.objects.filter(is_active=True, is_sold=False)
         .values_list('category', flat=True)
         .distinct()
         .order_by('category')

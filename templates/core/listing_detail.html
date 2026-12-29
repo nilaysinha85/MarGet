@@ -48,12 +48,32 @@
       {% if user == listing.seller %}
         <a href="{% url 'edit_listing' listing.id %}" class="mg-btn mg-btn-primary" style="width:100%;justify-content:center;display:flex;">Edit Listing</a>
         <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">This is your listing.</p>
+      {% elif listing.is_sold %}
+        <p style="text-align:center;font-weight:600;">Sold</p>
       {% else %}
         <a href="{% url 'contact_seller' listing.id %}" class="mg-btn mg-btn-primary" style="width:100%;justify-content:center;display:flex;">Contact Seller</a>
       {% endif %}
     {% else %}
       <a href="{% url 'login' %}" class="mg-btn mg-btn-primary" style="width:100%;justify-content:center;display:flex;">Log in to Contact Seller</a>
       <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">New here? <a href="{% url 'register' %}" style="color:var(--gold);">Create an account</a></p>
+    {% endif %}
+    {% if user.is_authenticated and user != listing.seller %}
+      <details style="margin-top:16px;">
+        <summary style="cursor:pointer;font-size:13px;color:var(--muted);">Report this listing</summary>
+        <form method="post" action="{% url 'report_listing' listing.id %}" style="margin-top:10px;">
+          {% csrf_token %}
+          <select class="mg-input" name="reason" required aria-label="Reason">
+            <option value="">Choose a reason</option>
+            <option value="scam">Scam or fraud</option>
+            <option value="banned">Banned item (exam paper, pirated book)</option>
+            <option value="abuse">Offensive content</option>
+            <option value="other">Something else</option>
+          </select>
+          <textarea class="mg-textarea" name="details" maxlength="500" placeholder="Details (optional)" style="margin-top:8px;"></textarea>
+          <button type="submit" class="mg-btn mg-btn-danger" style="margin-top:8px;">Send report</button>
+        </form>
+      </details>
+      {% include "core/block_button.html" with other=listing.seller %}
     {% endif %}
   </aside>
 </div>

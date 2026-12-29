@@ -32,7 +32,7 @@
               <span class="mg-badge mg-badge-resource">Study Resource</span>
             {% endif %}
             <span style="font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border-2);color:{% if listing.is_active %}var(--green){% else %}var(--muted){% endif %};">
-              {% if listing.is_active %}● Active{% else %}○ Inactive{% endif %}
+              {% if listing.is_sold %}Sold{% elif listing.is_active %}● Active{% else %}○ Inactive{% endif %}
             </span>
           </div>
           <h3 class="mg-listing-title">{{ listing.title }}</h3>
@@ -44,7 +44,11 @@
           <span class="mg-price {% if listing.price == 0 %}mg-price-free{% endif %}">
             {% if listing.price == 0 %}Free{% else %}₹{{ listing.price|floatformat:2 }}{% endif %}
           </span>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <form method="post" action="{% url 'toggle_sold' listing.id %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="mg-btn mg-btn-ghost" style="padding:7px 14px;font-size:13px;">{% if listing.is_sold %}Relist{% else %}Mark sold{% endif %}</button>
+            </form>
             <a href="{% url 'edit_listing' listing.id %}" class="mg-btn mg-btn-ghost" style="padding:7px 14px;font-size:13px;">Edit</a>
             <form method="POST" action="{% url 'delete_listing' listing.id %}"
                   onsubmit="return confirm('Delete this listing? This cannot be undone.');" style="margin:0;">

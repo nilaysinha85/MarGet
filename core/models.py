@@ -29,6 +29,7 @@ class Listing(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
+    is_sold = models.BooleanField(default=False)
     image = models.ImageField(
         upload_to="listings/",
         blank=True,
@@ -78,3 +79,31 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender.username}"
+
+
+class Report(models.Model):
+    REASONS = [
+        ("scam", "Scam or fraud"),
+        ("banned", "Banned item (exam paper, pirated book)"),
+        ("abuse", "Offensive content"),
+        ("other", "Something else"),
+    ]
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="reports")
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reports_made")
+    reason = models.CharField(max_length=20, choices=REASONS)
+    details = models.TextField(max_length=500, blank=True)
+    resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["resolved", "-created_at"]
+        constraints = [models.UniqueConstraint(fields=["listing", "reporter"], name="one_report_each")]
+
+
+class Block(models.Model):
+    blocker = models.ForeignKey(User, on_delete=models.CASCADE, related_name="blocks_made")
+    blocked = models.ForeignKey(User, on_delete=models.CASCADE, related_name="blocks_received")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["blocker", "blocked"], name="one_block_each")]

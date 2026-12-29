@@ -1,0 +1,8 @@
+{% load safety_tags %}
+<form method="post" action="{% url 'toggle_block' other.id %}" style="margin-top:10px;">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.path }}">
+  <button type="submit" class="mg-btn mg-btn-ghost" style="padding:7px 14px;font-size:13px;">
+    {% if request.user|has_blocked:other %}Unblock{% else %}Block{% endif %} {{ other.username }}
+  </button>
+</form>

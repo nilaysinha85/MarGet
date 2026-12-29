@@ -34,3 +34,21 @@ class ListingInquiryAdmin(admin.ModelAdmin):
         "message",
     )
     readonly_fields = ("created_at",)
+
+from .models import Block, Report
+
+
+@admin.action(description="Hide reported listings and mark resolved")
+def hide_listings(modeladmin, request, queryset):
+    Listing.objects.filter(reports__in=queryset).update(is_active=False)
+    queryset.update(resolved=True)
+
+
+@admin.register(Report)
+class ReportAdmin(admin.ModelAdmin):
+    list_display = ("listing", "reason", "reporter", "resolved", "created_at")
+    list_filter = ("resolved", "reason")
+    actions = [hide_listings]
+
+
+admin.site.register(Block)

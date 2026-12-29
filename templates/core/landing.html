@@ -65,5 +65,56 @@
 
   <footer class="landing-footer"><a class="landing-brand" href="{% url 'home' %}">MarGet</a><span>Campus services and study resources.</span><a href="{% url 'login' %}">Sign in</a></footer>
   <script src="{% static 'core/theme-toggle.js' %}"></script>
+  <script>
+  // Magnetic letters on the hero heading
+  (function () {
+    var title = document.getElementById('intro-title');
+    if (!title || !matchMedia('(hover: hover) and (pointer: fine)').matches
+        || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var RADIUS = 140;   // how close the cursor must be, in px
+    var STRENGTH = 0.25; // 0 = no pull, 1 = letters jump to the cursor
+    var letters = [];
+
+    // Screen readers still get the normal sentence
+    title.setAttribute('aria-label', 'Find what you need. Share what you know.');
+    title.style.position = 'relative';
+
+    Array.from(title.childNodes).forEach(function (node) {
+      if (node.nodeType !== 3) return; // keep the <br>
+      var group = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part.trim()) { group.appendChild(document.createTextNode(part)); return; }
+        var word = document.createElement('span'); // stops words breaking mid-line
+        word.setAttribute('aria-hidden', 'true');
+        word.style.whiteSpace = 'nowrap';
+        Array.from(part).forEach(function (ch) {
+          var letter = document.createElement('span');
+          letter.textContent = ch;
+          letter.style.cssText = 'display:inline-block;transition:transform .2s ease-out';
+          word.appendChild(letter);
+          letters.push(letter);
+        });
+        group.appendChild(word);
+      });
+      title.replaceChild(group, node);
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      var box = title.getBoundingClientRect();
+      letters.forEach(function (l) {
+        // offsetLeft/Top give the resting position, even while the letter is moved
+        var dx = e.clientX - (box.left + l.offsetLeft + l.offsetWidth / 2);
+        var dy = e.clientY - (box.top + l.offsetTop + l.offsetHeight / 2);
+        var pull = Math.max(0, 1 - Math.hypot(dx, dy) / RADIUS) * STRENGTH;
+        l.style.transform = pull ? 'translate(' + dx * pull + 'px,' + dy * pull + 'px)' : '';
+      });
+    });
+
+    document.documentElement.addEventListener('mouseleave', function () {
+      letters.forEach(function (l) { l.style.transform = ''; });
+    });
+  })();
+  </script>
 </body>
 </html>

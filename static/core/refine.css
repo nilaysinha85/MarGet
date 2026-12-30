@@ -1,0 +1,26 @@
+/* Shared polish for listing and conversation pages */
+.mg-form-group { margin-bottom: 20px; }
+.mg-form-group > .mg-label { display: block; margin-bottom: 7px; }
+textarea.mg-textarea { display: block; width: 100%; min-height: 130px; padding: 12px 14px; line-height: 1.6; resize: vertical; }
+.mg-card { border-radius: 16px; }
+
+.mg-listings-grid { gap: 18px; }
+.mg-listing-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; transition: transform .18s, box-shadow .18s; }
+.mg-listing-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
+.mg-listing-body { flex: 1; overflow-wrap: anywhere; }
+.mg-listing-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mg-listing-footer > div { margin-left: auto; }
+
+#reply-form textarea.mg-textarea { min-height: 72px; }
+#reply-form .mg-form-group { margin-bottom: 10px; }
+.chat-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+.chat-tools > *, .chat-tools form, .chat-tools p { margin: 0 !important; }
+#chat-thread { display: flex; flex-direction: column; gap: 12px; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+.mg-message { max-width: 78%; overflow-wrap: anywhere; }
+.mg-message-mine { align-self: flex-end; text-align: right; }
+.mg-message-theirs { align-self: flex-start; }
+.mg-message .mg-message-bubble { max-width: 100%; border-radius: 16px; text-align: left; }
+.mg-message-time { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+
+@media (max-width: 600px) { .mg-message { max-width: 92%; } }
+@media (prefers-reduced-motion: reduce) { .mg-listing-card:hover { transform: none; } }

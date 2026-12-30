@@ -20,6 +20,7 @@
     </p>
   </div>
 
+  <div class="chat-tools">
   {% if is_seller %}
     {% include "core/block_button.html" with other=inquiry.sender %}
   {% else %}
@@ -32,6 +33,7 @@
 
   <p style="margin-top:10px;"><a style="color:var(--gold);" href="{% if is_seller %}{% url 'profile' inquiry.sender.id %}{% else %}{% url 'profile' inquiry.listing.seller.id %}{% endif %}">View profile and ratings</a></p>
   {% include "core/deal_box.html" %}
+  </div>
 
   <!-- Original inquiry -->
   <div style="padding:16px;background:var(--bg-deep);border:1px solid var(--border);border-radius:10px;margin-bottom:24px;">

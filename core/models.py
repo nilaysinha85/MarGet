@@ -107,3 +107,29 @@ class Block(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["blocker", "blocked"], name="one_block_each")]
+
+
+class Deal(models.Model):
+    inquiry = models.OneToOneField(ListingInquiry, on_delete=models.CASCADE, related_name="deal")
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Deal: {self.inquiry.listing.title}"
+
+
+class Rating(models.Model):
+    deal = models.ForeignKey(Deal, on_delete=models.CASCADE, related_name="ratings")
+    rater = models.ForeignKey(User, on_delete=models.CASCADE, related_name="ratings_given")
+    ratee = models.ForeignKey(User, on_delete=models.CASCADE, related_name="ratings_received")
+    q1 = models.PositiveSmallIntegerField()
+    q2 = models.PositiveSmallIntegerField()
+    q3 = models.PositiveSmallIntegerField()
+    score = models.FloatField()
+    comment = models.TextField(max_length=300, blank=True)
+    reported = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["deal", "rater"], name="one_rating_each")]

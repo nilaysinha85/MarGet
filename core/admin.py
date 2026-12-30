@@ -52,3 +52,16 @@ class ReportAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Block)
+
+
+from .models import Deal, Rating
+
+
+@admin.register(Rating)
+class RatingAdmin(admin.ModelAdmin):
+    list_display = ("rater", "ratee", "score", "reported", "created_at")
+    list_filter = ("reported",)
+    search_fields = ("rater__username", "ratee__username")
+
+
+admin.site.register(Deal)

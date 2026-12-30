@@ -241,5 +241,6 @@
 
   <script src="{% static 'core/dashboard.js' %}"></script>
   {% block extra_scripts %}{% endblock %}
+  {% load trust_tags %}{% rating_popup %}
 </body>
 </html>

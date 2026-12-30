@@ -1,0 +1,33 @@
+{% extends "core/base_dashboard.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block content %}
+<div class="mg-card" style="max-width:720px;">
+  <h1 style="font-family:var(--serif);">{{ person.username }}</h1>
+  <p style="color:var(--muted);">Member since {{ person.date_joined|date:"M Y" }}</p>
+  <p style="margin:14px 0;font-size:1.1rem;">
+    <strong>{% if average %}{{ average|floatformat:1 }} / 5{% else %}No ratings yet{% endif %}</strong>
+    · {{ count }} review{{ count|pluralize }} · {{ deals }} completed deal{{ deals|pluralize }}
+  </p>
+  <span class="mg-btn mg-btn-ghost" style="cursor:default;">{% if trusted %}Trusted seller{% elif deals < 5 %}New seller{% else %}Seller{% endif %}</span>
+  {% if buyer_average %}<p style="margin-top:12px;color:var(--muted);">As a buyer: {{ buyer_average|floatformat:1 }} / 5</p>{% endif %}
+
+  <h2 style="margin:26px 0 8px;">Reviews</h2>
+  {% for r in reviews %}
+    <div style="padding:12px 0;border-top:1px solid var(--border);">
+      <p><strong>{{ r.score|floatformat:1 }} / 5</strong> from {{ r.rater.username }} · {{ r.created_at|date:"d M Y" }}</p>
+      {% if r.comment %}<p style="white-space:pre-wrap;">{{ r.comment }}</p>{% endif %}
+      {% if request.user == person %}
+        {% if r.reported %}<p style="color:var(--muted);">Reported</p>{% else %}
+        <form method="post" action="{% url 'report_review' r.id %}">
+          {% csrf_token %}<button class="mg-btn mg-btn-ghost" style="padding:5px 10px;font-size:12px;">Report review</button>
+        </form>{% endif %}
+      {% endif %}
+    </div>
+  {% empty %}<p style="color:var(--muted);">No reviews to show yet.</p>{% endfor %}
+
+  <h2 style="margin:26px 0 8px;">Active listings</h2>
+  {% for l in listings %}
+    <p><a href="{% url 'listing_detail' l.id %}" style="color:var(--gold);">{{ l.title }}</a></p>
+  {% empty %}<p style="color:var(--muted);">None right now.</p>{% endfor %}
+</div>
+{% endblock %}

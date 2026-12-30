@@ -1,0 +1,36 @@
+<div id="deal-box" style="margin:14px 0 20px;">
+  {% with deal=inquiry.deal %}
+    {% if deal.confirmed_at %}
+      <p style="color:var(--muted);">Deal completed.</p>
+    {% elif is_seller and deal %}
+      <p style="color:var(--muted);">Waiting for the buyer to confirm the deal.</p>
+    {% elif is_seller %}
+      <form method="post" action="{% url 'deal_action' inquiry.id %}">
+        {% csrf_token %}
+        <button class="mg-btn mg-btn-primary" name="action" value="done">Deal done</button>
+      </form>
+    {% elif deal %}
+      <form method="post" action="{% url 'deal_action' inquiry.id %}">
+        {% csrf_token %}
+        <p style="margin-bottom:8px;">The seller marked this deal as done. Is that correct?</p>
+        <button class="mg-btn mg-btn-primary" name="action" value="confirm">Yes, confirm</button>
+        <button class="mg-btn mg-btn-ghost" name="action" value="decline">No</button>
+      </form>
+    {% endif %}
+  {% endwith %}
+</div>
+<script>
+  // Show deal changes made by the other person without a manual reload
+  setInterval(async function () {
+    if (document.hidden || document.getElementById('ratePopup')) return;
+    try {
+      var res = await fetch(location.href, {cache: 'no-store'});
+      var page = new DOMParser().parseFromString(await res.text(), 'text/html');
+      var fresh = page.getElementById('deal-box');
+      if (page.getElementById('ratePopup')) return location.reload();
+      var box = document.getElementById('deal-box');
+      var strip = function (el) { return el.textContent.replace(/\s+/g, ' ').trim(); };
+      if (fresh && strip(fresh) !== strip(box)) box.innerHTML = fresh.innerHTML;
+    } catch (e) {}
+  }, 6000);
+</script>

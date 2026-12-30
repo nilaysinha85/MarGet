@@ -1,67 +1,184 @@
 {% extends "core/base_dashboard.html" %}
-{% load static %}
 {% block title %}Create Listing{% endblock %}
 
 {% block content %}
-<div class="mg-page-header">
+<div class="cl-head">
   <h1 class="mg-page-title">Create a Listing</h1>
-  <p class="mg-page-subtitle">Offer a service or share a study resource with other students.</p>
+  <p class="mg-page-subtitle">Takes under a minute. See what buyers will see as you type.</p>
 </div>
 
-<div class="mg-card" style="max-width:680px;">
-  <form method="POST" enctype="multipart/form-data" novalidate>
+<div class="cl-layout">
+  <form class="cl-form" method="post" enctype="multipart/form-data">
     {% csrf_token %}
 
-    <div class="mg-form-group">
-      <label class="mg-label" for="title">Listing Title <span style="color:var(--gold);">*</span></label>
-      <input class="mg-input" type="text" id="title" name="title" maxlength="150"
-             placeholder="e.g. Python programming tutoring" required>
-      <p style="font-size:12px;color:var(--muted);margin-top:5px;">Keep it short, specific and easy to understand.</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-      <div class="mg-form-group">
-        <label class="mg-label" for="listing_type">Type <span style="color:var(--gold);">*</span></label>
-        <select class="mg-input mg-select" id="listing_type" name="listing_type" required>
-          <option value="">Choose a type</option>
-          <option value="service">Student Service</option>
-          <option value="resource">Study Resource</option>
-        </select>
+    <section class="cl-card">
+      <h2>What are you offering?</h2>
+      <div class="cl-types" role="radiogroup" aria-label="Listing type">
+        <label><input type="radio" name="listing_type" value="service" required {% if request.POST.listing_type == "service" %}checked{% endif %}>
+          <span><strong>Service</strong><small>Tutoring, design, coding help</small></span></label>
+        <label><input type="radio" name="listing_type" value="resource" {% if request.POST.listing_type == "resource" %}checked{% endif %}>
+          <span><strong>Study resource</strong><small>Notes, books, project material</small></span></label>
       </div>
-      <div class="mg-form-group">
-        <label class="mg-label" for="category">Category <span style="color:var(--gold);">*</span></label>
-        <input class="mg-input" type="text" id="category" name="category" maxlength="100"
-               placeholder="e.g. Programming" required>
+    </section>
+
+    <section class="cl-card">
+      <h2>Details</h2>
+      <label class="cl-label" for="title">Title</label>
+      <input class="cl-input" id="title" name="title" maxlength="150" required placeholder="e.g. Python tutoring for first year" value="{{ request.POST.title }}">
+
+      <span class="cl-label">Category</span>
+      <div class="cl-chips" id="cl-chips" hidden></div>
+      <input class="cl-input" id="category" name="category" maxlength="100" required aria-label="Category" placeholder="Type a category" value="{{ request.POST.category }}">
+
+      <label class="cl-label" for="description">Description</label>
+      <textarea class="cl-input cl-text" id="description" name="description" maxlength="3000" required placeholder="What is included? Who is it for? Where and when can you meet?">{{ request.POST.description }}</textarea>
+      <p class="cl-hint"><span id="cl-count">0</span> / 3000</p>
+    </section>
+
+    <section class="cl-card">
+      <h2>Price and photo</h2>
+      <label class="cl-label" for="price">Price (₹)</label>
+      <div class="cl-price">
+        <input class="cl-input" type="number" id="price" name="price" min="0" max="999999.99" step="0.01" required placeholder="0" value="{{ request.POST.price }}">
+        <label class="cl-free"><input type="checkbox" id="cl-free"> Free</label>
       </div>
-    </div>
 
-    <div class="mg-form-group">
-      <label class="mg-label" for="description">Description <span style="color:var(--gold);">*</span></label>
-      <textarea class="mg-textarea" id="description" name="description" maxlength="3000"
-                placeholder="What are you offering? What is included? Who would benefit from it?" required></textarea>
-      <p style="font-size:12px;color:var(--muted);margin-top:5px;">Be clear about what students will receive.</p>
-    </div>
+      <span class="cl-label">Photo (optional)</span>
+      <label class="cl-drop" id="cl-drop">
+        <input type="file" id="image" name="image" accept="image/*">
+        <span id="cl-file">Drag a photo here or <u>browse</u></span>
+      </label>
+    </section>
 
-    <div class="mg-form-group">
-      <label class="mg-label" for="price">Price <span style="color:var(--gold);">*</span></label>
-      <div style="position:relative;">
-        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:700;pointer-events:none;">₹</span>
-        <input class="mg-input" style="padding-left:30px;" type="number" id="price" name="price"
-               min="0" max="999999.99" step="0.01" value="0" required>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin-top:5px;">Enter 0 for a free listing.</p>
-    </div>
-
-    <div class="mg-form-group">
-      <label class="mg-label" for="image">Listing Image</label>
-      <input class="mg-input" style="padding:9px;" type="file" id="image" name="image" accept="image/*">
-      <p style="font-size:12px;color:var(--muted);margin-top:5px;">Optional. Upload an image to make your listing stand out.</p>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid var(--border);">
-      <button type="submit" class="mg-btn mg-btn-primary">Publish Listing →</button>
-      <a href="{% url 'home' %}" class="mg-btn mg-btn-ghost" style="color:var(--muted);">Cancel</a>
+    <div class="cl-actions">
+      <button type="submit" class="mg-btn mg-btn-primary">Publish listing</button>
+      <a href="{% url 'home' %}" class="mg-btn mg-btn-ghost">Cancel</a>
     </div>
   </form>
+
+  <aside class="cl-preview" aria-label="Preview">
+    <p class="cl-hint">Preview</p>
+    <div class="cl-card cl-shot">
+      <div class="cl-photo"><img id="pv-img" alt="" hidden><span id="pv-noimg">No photo yet</span></div>
+      <p class="cl-meta"><span id="pv-type">Type</span> · <span id="pv-cat">Category</span></p>
+      <h3 id="pv-title">Your title</h3>
+      <p class="cl-amount" id="pv-price">Price</p>
+      <p class="cl-desc" id="pv-desc">Your description appears here.</p>
+      <p class="cl-meta">by {{ request.user.username }}</p>
+    </div>
+  </aside>
 </div>
+
+<style>
+  .cl-head { margin-bottom: 20px; }
+  .cl-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 24px; align-items: start; max-width: 1040px; }
+  .cl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 16px; }
+  .cl-card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+  .cl-label { display: block; font-size: .85rem; font-weight: 600; margin: 18px 0 7px; }
+  .cl-card h2 + .cl-label { margin-top: 0; }
+  .cl-layout .cl-input { display: block; width: 100%; padding: 12px 14px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .cl-layout .cl-input[hidden] { display: none; }
+  .cl-layout .cl-text { min-height: 150px; resize: vertical; line-height: 1.6; }
+  .cl-input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .cl-hint { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+  .cl-types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cl-types label, .cl-chips label { position: relative; cursor: pointer; }
+  .cl-types input, .cl-chips input, .cl-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .cl-types span { display: block; height: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+  .cl-types small { display: block; margin-top: 4px; color: var(--muted); }
+  .cl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .cl-chips[hidden] { display: none; }
+  .cl-chips span { display: block; padding: 7px 14px; font-size: .85rem; border: 1px solid var(--border); border-radius: 999px; }
+  .cl-types input:checked + span, .cl-chips input:checked + span { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+  .cl-types input:focus-visible + span, .cl-chips input:focus-visible + span, .cl-drop:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cl-price { display: flex; gap: 14px; align-items: center; }
+  .cl-free { display: flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
+  .cl-drop { display: block; padding: 28px 16px; text-align: center; color: var(--muted); border: 2px dashed var(--border); border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
+  .cl-drop.over { border-color: var(--gold); }
+  .cl-actions { display: flex; gap: 12px; }
+  .cl-preview { position: sticky; top: 84px; }
+  .cl-preview > p { margin-bottom: 8px; }
+  .cl-shot { overflow-wrap: anywhere; }
+  .cl-photo { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; margin-bottom: 12px; overflow: hidden; color: var(--muted); background: var(--surface-2); border-radius: 10px; }
+  .cl-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cl-photo img[hidden] { display: none; }
+  .cl-meta { font-size: .78rem; color: var(--muted); }
+  .cl-amount { font-weight: 700; color: var(--gold); margin: 4px 0 8px; }
+  .cl-desc { font-size: .85rem; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 960px) { .cl-layout { grid-template-columns: 1fr; } .cl-preview { position: static; } }
+  @media (max-width: 440px) { .cl-types { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = document.querySelector('.cl-form');
+  var title = $('title'), category = $('category'), desc = $('description');
+  var price = $('price'), free = $('cl-free'), image = $('image'), chips = $('cl-chips'), drop = $('cl-drop');
+
+  function update() {
+    var type = form.querySelector('[name=listing_type]:checked');
+    $('pv-type').textContent = type ? (type.value === 'service' ? 'Service' : 'Study resource') : 'Type';
+    $('pv-cat').textContent = category.value.trim() || 'Category';
+    $('pv-title').textContent = title.value.trim() || 'Your title';
+    $('pv-desc').textContent = desc.value.trim() || 'Your description appears here.';
+    $('pv-price').textContent = price.value === '' ? 'Price' : (Number(price.value) === 0 ? 'Free' : '₹' + price.value);
+    $('cl-count').textContent = desc.value.length;
+  }
+
+  // Category chips; "Other" reveals the text box
+  var names = ['Programming', 'Notes', 'Books', 'Tutoring', 'Design', 'Other'];
+  var saved = category.value;
+  names.forEach(function (name) {
+    var label = document.createElement('label');
+    label.innerHTML = '<input type="radio" name="cl_chip"><span></span>';
+    label.querySelector('span').textContent = name;
+    var radio = label.querySelector('input');
+    radio.checked = saved !== '' && (saved === name || (name === 'Other' && names.indexOf(saved) === -1));
+    radio.required = true;
+    radio.addEventListener('change', function () {
+      category.hidden = name !== 'Other';
+      category.required = !category.hidden;
+      category.value = name === 'Other' ? '' : name;
+      if (name === 'Other') category.focus();
+      update();
+    });
+    chips.appendChild(label);
+  });
+  chips.hidden = false;
+  category.hidden = !(saved && names.indexOf(saved) === -1);
+  category.required = !category.hidden;
+
+  free.checked = price.value !== '' && Number(price.value) === 0;
+  price.readOnly = free.checked;
+  free.addEventListener('change', function () {
+    price.readOnly = free.checked;
+    price.value = free.checked ? '0' : '';
+    update();
+  });
+
+  image.addEventListener('change', function () {
+    var file = image.files[0];
+    var ok = file && file.type.indexOf('image/') === 0;
+    $('cl-file').textContent = file ? file.name : 'Drag a photo here or browse';
+    $('pv-img').hidden = !ok;
+    $('pv-noimg').hidden = !!ok;
+    if (ok) $('pv-img').src = URL.createObjectURL(file);
+  });
+  ['dragover', 'dragleave', 'drop'].forEach(function (type) {
+    drop.addEventListener(type, function (e) {
+      e.preventDefault();
+      drop.classList.toggle('over', type === 'dragover');
+      if (type === 'drop' && e.dataTransfer.files.length) {
+        image.files = e.dataTransfer.files;
+        image.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+})();
+</script>
 {% endblock %}
